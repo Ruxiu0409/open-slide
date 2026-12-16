@@ -6,11 +6,19 @@ import {
   useIsActivePage,
   useSlidePageNumber,
 } from '@open-slide/core';
-import { type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import qrInstagram from './assets/me/qr-instagram.png';
 import qrLinkedin from './assets/me/qr-linkedin.png';
 import qrX from './assets/me/qr-x.png';
 import rayAvatar from './assets/me/ray-avatar.jpg';
+import raw1 from './assets/reel/raw-1.jpg';
+import raw2 from './assets/reel/raw-2.jpg';
+import raw3 from './assets/reel/raw-3.jpg';
+import raw4 from './assets/reel/raw-4.jpg';
+import raw5 from './assets/reel/raw-5.jpg';
+import raw6 from './assets/reel/raw-6.jpg';
+import recapVideo from './assets/reel/recap-excerpt.mp4';
+import recapPoster from './assets/reel/recap-poster.jpg';
 
 export const design: DesignSystem = {
   palette: { bg: '#FFFEFC', text: '#191919', accent: '#E8553B' },
@@ -765,9 +773,9 @@ const Menu: Page = () => (
       top={650}
       tint={TINT_PINK}
       num="06"
-      name="AI 文宣與社群"
-      out="文案和貼文圖一起生出來"
-      meta="1.5 小時・★"
+      name="社群 Reel 剪輯"
+      out="素材丟進去，Agent 剪成 Reel"
+      meta="2 小時・★★"
     />
     <MenuCard
       left={970}
@@ -1045,127 +1053,425 @@ const ModuleGame: Page = () => (
 
 // ── Module 2: game-style signup page ──
 
-const Milestone = ({
+const NIGHT = '#17152A';
+const NIGHT_2 = '#262340';
+const MUTED = '#A9A6C2';
+
+const RewardTile = ({
   left,
-  reached,
-  label,
-  reward,
+  need,
+  name,
+  qty,
+  got,
+  children,
 }: {
   left: number;
-  reached: boolean;
-  label: string;
-  reward: string;
+  need: string;
+  name: string;
+  qty: string;
+  got: number;
+  children: ReactNode;
 }) => (
-  <div style={{ ...abs(left - 40, 0, 80), textAlign: 'center' }}>
+  <div style={{ ...abs(left, 0, 74), textAlign: 'center' }}>
     <div
       style={{
+        position: 'relative',
         margin: '0 auto',
-        width: 30,
-        height: 30,
+        width: 70,
+        height: 70,
         boxSizing: 'border-box',
-        borderRadius: 15,
-        border: `3px solid ${INK}`,
-        background: reached ? YELLOW : PAPER,
+        borderRadius: 16,
+        border: `2px solid ${got > 0.5 ? YELLOW : '#3B3760'}`,
+        background: got > 0.5 ? 'linear-gradient(160deg, #FCE7A6, #F2B64B)' : NIGHT_2,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: 0.45 + got * 0.55,
+        transform: `scale(${1 + Math.sin(got * Math.PI) * 0.12})`,
       }}
-    />
-    <div style={{ marginTop: 8, fontSize: 18, fontWeight: 700, color: INK }}>{label}</div>
-    <div style={{ fontSize: 18, color: reached ? INK : SOFT }}>{reward}</div>
+    >
+      {children}
+      <span
+        style={{
+          position: 'absolute',
+          right: 4,
+          bottom: 2,
+          fontSize: 14,
+          fontWeight: 800,
+          color: got > 0.5 ? INK : MUTED,
+        }}
+      >
+        {qty}
+      </span>
+      {got > 0.5 ? (
+        <span
+          style={{
+            position: 'absolute',
+            left: -6,
+            top: -10,
+            padding: '1px 6px',
+            borderRadius: 6,
+            background: CORAL,
+            color: PAPER,
+            fontSize: 12,
+            fontWeight: 800,
+          }}
+        >
+          已達成
+        </span>
+      ) : null}
+    </div>
+    <div style={{ marginTop: 8, fontSize: 15, fontWeight: 800, color: got > 0.5 ? YELLOW : MUTED }}>
+      {need}
+    </div>
+    <div style={{ fontSize: 14, color: got > 0.5 ? PAPER : MUTED }}>{name}</div>
   </div>
 );
 
 const SignupMock = () => {
-  const { t, alpha } = useLoop(9);
-  const pressed = t > 0.8 && t < 1.05;
-  const booked = t >= 1.05;
-  const count = Math.round(412 + easeOut(ramp(t, 1.2, 6)) * 612);
-  const fill = count / 1100;
-  const privacy = pop(t, 6.3);
+  const { t, alpha } = useLoop(11);
+  const tapCta = t > 0.8 && t < 1.0;
+  const sheet = pop(t, 1.0, 0.35) * (1 - pop(t, 3.35, 0.3));
+  const email = typed('ming@gmail.com', t, 1.4, 2.4);
+  const pickedRole = t >= 2.5;
+  const agreed = t >= 2.8;
+  const tapSubmit = t > 3.1 && t < 3.3;
+  const booked = t >= 3.3;
+  const toast = pop(t, 3.5, 0.3) * (1 - pop(t, 5.6, 0.3));
+  const count = Math.round(612 + easeOut(ramp(t, 3.7, 8.6)) * 412);
+  const got = (need: number, at: number) => (count >= need ? pop(t, at, 0.5) : 0);
+  const at800 = 3.7 + 1.6;
+  const at1000 = 8.2;
+  const fill = Math.min(1, (count - 150) / 900);
   return (
     <Stage tint={TINT_YELLOW}>
       <div style={{ opacity: alpha }}>
         <Phone left={70} top={62}>
+          <div style={{ ...abs(0, 0, 360, 700), background: NIGHT }} />
+          {/* nav */}
           <div
             style={{
-              ...abs(20, 56, 312, 190),
-              boxSizing: 'border-box',
-              borderRadius: 26,
-              background: BLUE,
-              border: `3px solid ${INK}`,
-              padding: '26px 26px',
+              ...abs(20, 50, 312),
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
-            <div style={{ fontSize: 20, fontWeight: 650, color: INK }}>春季營隊・搶先預約</div>
-            <div style={{ marginTop: 6, fontSize: 44, fontWeight: 780, letterSpacing: '-0.03em' }}>
-              倒數 12 天
-            </div>
-            <div style={{ marginTop: 6, fontSize: 20, color: INK }}>4/12（六）09:00 開營</div>
+            <span style={{ fontSize: 17, fontWeight: 900, color: YELLOW, letterSpacing: '0.04em' }}>
+              LEVEL UP LIVE
+            </span>
+            <span
+              style={{
+                padding: '3px 12px',
+                borderRadius: 14,
+                border: `1.5px solid ${YELLOW}`,
+                color: YELLOW,
+                fontSize: 14,
+                fontWeight: 700,
+              }}
+            >
+              預約
+            </span>
           </div>
-          <div style={{ ...abs(28, 272, 304), fontSize: 22, color: BODY }}>已經有</div>
+          {/* key visual */}
           <div
             style={{
-              ...abs(28, 300, 304),
-              fontSize: 64,
-              fontWeight: 780,
-              letterSpacing: '-0.04em',
+              ...abs(0, 88, 360, 206),
+              overflow: 'hidden',
+              background: 'linear-gradient(165deg, #3A2C78 0%, #8A3B7A 55%, #E8553B 100%)',
+            }}
+          >
+            <svg
+              width="360"
+              height="206"
+              viewBox="0 0 360 206"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: 0, top: 0 }}
+            >
+              <polygon points="70,0 100,0 190,206 110,206" fill="rgba(255,255,255,0.12)" />
+              <polygon points="270,0 300,0 260,206 180,206" fill="rgba(255,255,255,0.10)" />
+            </svg>
+            <div
+              style={{
+                ...abs(22, 26, 316),
+                color: PAPER,
+                fontSize: 44,
+                fontWeight: 900,
+                fontStyle: 'italic',
+                lineHeight: 0.98,
+                letterSpacing: '-0.02em',
+                textShadow: '0 3px 0 rgba(0,0,0,0.25)',
+              }}
+            >
+              LEVEL UP
+              <br />
+              LIVE 2026
+            </div>
+            <div style={{ ...abs(24, 126), fontSize: 16, fontWeight: 700, color: PAPER }}>
+              吉他社期末成發
+            </div>
+            <div
+              style={{
+                ...abs(24, 158),
+                padding: '4px 12px',
+                borderRadius: 8,
+                background: YELLOW,
+                color: INK,
+                fontSize: 15,
+                fontWeight: 800,
+              }}
+            >
+              12.27 SAT 開演
+            </div>
+          </div>
+          {/* counter + CTA */}
+          <div style={{ ...abs(0, 306, 360), textAlign: 'center', fontSize: 15, color: MUTED }}>
+            目前預約人數
+          </div>
+          <div
+            style={{
+              ...abs(0, 326, 360),
+              textAlign: 'center',
+              fontSize: 46,
+              fontWeight: 900,
+              color: YELLOW,
+              letterSpacing: '-0.02em',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             {fmt(count)}
-            <span style={{ fontSize: 26, fontWeight: 600, marginLeft: 8 }}>人預約</span>
           </div>
           <div
             style={{
-              ...abs(28, 404, 304, 14),
-              borderRadius: 7,
-              background: TRACK,
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                width: `${fill * 100}%`,
-                height: '100%',
-                background: CORAL,
-                borderRadius: 7,
-              }}
-            />
-          </div>
-          <div style={{ ...abs(28, 396, 304, 90) }}>
-            <Milestone left={(500 / 1100) * 304} reached={count >= 500} label="500" reward="貼紙" />
-            <Milestone left={(800 / 1100) * 304} reached={count >= 800} label="800" reward="抽獎" />
-            <Milestone
-              left={(1000 / 1100) * 304}
-              reached={count >= 1000}
-              label="1,000"
-              reward="早鳥價"
-            />
-          </div>
-          <div
-            style={{
-              ...abs(28, 560, 304, 80),
+              ...abs(36, 394, 288, 58),
               boxSizing: 'border-box',
-              borderRadius: 40,
-              background: booked ? OK : INK,
-              color: PAPER,
-              fontSize: 30,
-              fontWeight: 720,
+              borderRadius: 29,
+              background: booked ? NIGHT_2 : 'linear-gradient(180deg, #FFE08A, #F2A93B)',
+              border: booked ? `2px solid ${YELLOW}` : 'none',
+              boxShadow: booked ? 'none' : '0 0 24px rgba(248, 218, 126, 0.55)',
+              color: booked ? YELLOW : INK,
+              fontSize: 24,
+              fontWeight: 900,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              transform: `scale(${pressed ? 0.94 : 1})`,
+              transform: `scale(${tapCta ? 0.94 : 1})`,
             }}
           >
             {booked ? '已預約 ✓' : '立即預約'}
           </div>
+          <div style={{ ...abs(0, 462, 360), textAlign: 'center', fontSize: 13, color: MUTED }}>
+            預約免註冊・達標獎勵全員都拿得到
+          </div>
+          {/* milestones */}
+          <div style={{ ...abs(20, 500), fontSize: 16, fontWeight: 800, color: PAPER }}>
+            預約里程碑
+          </div>
+          <div style={{ ...abs(16, 534, 328, 130) }}>
+            <div style={{ ...abs(36, 35, 256, 4), borderRadius: 2, background: '#3B3760' }} />
+            <div
+              style={{
+                ...abs(36, 35, 256 * fill, 4),
+                borderRadius: 2,
+                background: YELLOW,
+              }}
+            />
+            <RewardTile left={0} need="300 人" name="限定貼紙" qty="×1" got={1}>
+              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                <path
+                  d="M17 3l4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L17 24.6 8.6 29l1.6-9.4L3.4 13l9.4-1.4z"
+                  fill={INK}
+                />
+              </svg>
+            </RewardTile>
+            <RewardTile left={85} need="500 人" name="抽獎券" qty="×1" got={1}>
+              <svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true">
+                <path
+                  d="M2 4h34v7a3 3 0 000 6v7H2v-7a3 3 0 000-6z"
+                  fill="none"
+                  stroke={INK}
+                  strokeWidth="3"
+                />
+                <path d="M24 5v18" stroke={INK} strokeWidth="2.5" strokeDasharray="3 3" />
+              </svg>
+            </RewardTile>
+            <RewardTile left={170} need="800 人" name="早鳥票價" qty="-50" got={got(800, at800)}>
+              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                <path
+                  d="M3 17V4h13l15 15-12 12z"
+                  fill="none"
+                  stroke={count >= 800 ? INK : MUTED}
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="10" r="2.6" fill={count >= 800 ? INK : MUTED} />
+              </svg>
+            </RewardTile>
+            <RewardTile left={255} need="1,000 人" name="加碼周邊" qty="×1" got={got(1000, at1000)}>
+              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                <rect
+                  x="4"
+                  y="13"
+                  width="26"
+                  height="18"
+                  fill="none"
+                  stroke={count >= 1000 ? INK : MUTED}
+                  strokeWidth="3"
+                />
+                <path
+                  d="M2 9h30v5H2zM17 9v22M17 9c-3-6-10-6-8 0M17 9c3-6 10-6 8 0"
+                  fill="none"
+                  stroke={count >= 1000 ? INK : MUTED}
+                  strokeWidth="3"
+                />
+              </svg>
+            </RewardTile>
+          </div>
+          {/* sign-up sheet */}
+          <div
+            style={{
+              ...abs(0, 0, 360, 700),
+              background: 'rgba(0,0,0,0.55)',
+              opacity: sheet,
+            }}
+          />
+          <div
+            style={{
+              ...abs(0, 330, 360, 370),
+              boxSizing: 'border-box',
+              borderRadius: '26px 26px 0 0',
+              background: PAPER,
+              padding: '22px 24px',
+              transform: `translateY(${(1 - sheet) * 380}px)`,
+            }}
+          >
+            <div style={{ fontSize: 22, fontWeight: 800 }}>搶先預約</div>
+            <div style={{ marginTop: 14, fontSize: 15, fontWeight: 650, color: BODY }}>Email</div>
+            <div
+              style={{
+                marginTop: 6,
+                height: 44,
+                boxSizing: 'border-box',
+                borderRadius: 10,
+                border: `2px solid ${email ? INK : RULE}`,
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                fontSize: 18,
+                color: email ? INK : SOFT,
+              }}
+            >
+              {email || '你的 Email'}
+            </div>
+            <div style={{ marginTop: 14, fontSize: 15, fontWeight: 650, color: BODY }}>身分</div>
+            <div style={{ marginTop: 6, display: 'flex', gap: 10 }}>
+              <span
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 18,
+                  border: `2px solid ${pickedRole ? INK : RULE}`,
+                  background: pickedRole ? YELLOW : PAPER,
+                  fontSize: 16,
+                  fontWeight: 700,
+                }}
+              >
+                逢甲學生
+              </span>
+              <span
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 18,
+                  border: `2px solid ${RULE}`,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  color: BODY,
+                }}
+              >
+                校外朋友
+              </span>
+            </div>
+            <div
+              style={{
+                marginTop: 16,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 14,
+                color: BODY,
+              }}
+            >
+              <span
+                style={{
+                  flexShrink: 0,
+                  width: 20,
+                  height: 20,
+                  boxSizing: 'border-box',
+                  borderRadius: 5,
+                  border: `2px solid ${agreed ? OK : SOFT}`,
+                  background: agreed ? OK : PAPER,
+                  color: PAPER,
+                  fontSize: 13,
+                  fontWeight: 900,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {agreed ? '✓' : ''}
+              </span>
+              資料只用來寄這場活動的通知
+            </div>
+            <div
+              style={{
+                marginTop: 16,
+                height: 50,
+                borderRadius: 25,
+                background: agreed ? INK : RULE,
+                color: PAPER,
+                fontSize: 19,
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: `scale(${tapSubmit ? 0.94 : 1})`,
+              }}
+            >
+              送出預約
+            </div>
+          </div>
+          {/* success toast */}
+          <div
+            style={{
+              ...abs(24, 96, 312),
+              boxSizing: 'border-box',
+              padding: '14px 16px',
+              borderRadius: 16,
+              background: PAPER,
+              border: `2px solid ${OK}`,
+              fontSize: 16,
+              lineHeight: 1.45,
+              textAlign: 'center',
+              opacity: toast,
+              transform: `translateY(${(1 - toast) * -10}px)`,
+            }}
+          >
+            <span style={{ fontWeight: 800, color: OK }}>預約成功！</span>
+            <br />
+            開演前一天會寄提醒信給你
+          </div>
         </Phone>
-        <Callout n="1" shown={pop(t, 0.4)} style={abs(460, 110, 350)}>
-          倒數計時，製造期待
+        <Callout n="1" shown={pop(t, 0.9)} style={abs(460, 110, 350)}>
+          像手遊一樣搶先預約
         </Callout>
-        <Callout n="2" shown={pop(t, 2.4)} style={abs(460, 260, 350)}>
-          人數達標，解鎖獎勵
+        <Callout n="2" shown={pop(t, 1.6)} style={abs(460, 230, 350)}>
+          只留 Email，不用註冊
+        </Callout>
+        <Callout n="3" shown={pop(t, at800)} style={abs(460, 350, 350)}>
+          達標就全員解鎖獎勵
         </Callout>
         <div
           style={{
-            ...abs(460, 420, 350),
+            ...abs(460, 480, 350),
             boxSizing: 'border-box',
             padding: '22px 24px',
             borderRadius: 18,
@@ -1173,13 +1479,13 @@ const SignupMock = () => {
             border: `2px solid ${INK}`,
             fontSize: 22,
             lineHeight: 1.6,
-            opacity: privacy,
-            transform: `translateY(${(1 - privacy) * 12}px)`,
+            opacity: pop(t, 8.8),
+            transform: `translateY(${(1 - pop(t, 8.8)) * 12}px)`,
           }}
         >
           <div style={{ fontWeight: 720, marginBottom: 6 }}>個資小提醒</div>
           <div>
-            <span style={{ color: OK, fontWeight: 720 }}>收</span>　姓名、系級、聯絡方式
+            <span style={{ color: OK, fontWeight: 720 }}>收</span>　Email、身分
           </div>
           <div>
             <span style={{ color: CORAL, fontWeight: 720 }}>不收</span>　身分證字號、生日
@@ -1198,7 +1504,7 @@ const ModuleSignup: Page = () => (
       lede="把報名做成「搶先預約」，人數越多解鎖越多。"
     />
     <InfoRow top={420} label="帶走什麼">
-      一個有倒數、即時人數、
+      一個有即時人數、預約表單、
       <br />
       里程碑獎勵的報名網站。
     </InfoRow>
@@ -1758,187 +2064,228 @@ const ModuleAutomation: Page = () => (
   </div>
 );
 
-// ── Module 6: social posts ──
+// ── Module 6: social reels cut by an agent (real case: 11/19 kickoff recap) ──
 
-const BriefLine = ({ label, value, shown }: { label: string; value: string; shown: number }) => (
-  <div style={{ marginTop: 14, opacity: shown }}>
-    <div style={{ fontSize: 18, color: SOFT }}>{label}</div>
-    <div style={{ fontSize: 22, fontWeight: 650, lineHeight: 1.35 }}>{value}</div>
+const RawThumb = ({ left, src, picked }: { left: number; src: string; picked: number }) => (
+  <div
+    style={{
+      ...abs(left, 0, 64, 114),
+      boxSizing: 'border-box',
+      borderRadius: 10,
+      overflow: 'hidden',
+      border: `2px solid ${picked > 0.5 ? CORAL : RULE}`,
+    }}
+  >
+    <img
+      src={src}
+      alt=""
+      style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+    />
+    <span
+      style={{
+        position: 'absolute',
+        right: 4,
+        top: 4,
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        background: CORAL,
+        color: PAPER,
+        fontSize: 14,
+        fontWeight: 900,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: picked,
+        transform: `scale(${0.6 + picked * 0.4})`,
+      }}
+    >
+      ✓
+    </span>
   </div>
 );
 
-const PosterShape = ({
-  style,
-  shown,
-  from,
+const EditStep = ({
+  left,
+  top,
+  title,
+  tool,
+  done,
 }: {
-  style: CSSProperties;
-  shown: number;
-  from: string;
+  left: number;
+  top: number;
+  title: string;
+  tool: string;
+  done: number;
 }) => (
   <div
     style={{
-      position: 'absolute',
+      ...abs(left, top, 372, 68),
       boxSizing: 'border-box',
-      border: `3px solid ${INK}`,
-      opacity: shown,
-      transform: shown < 1 ? `${from} scale(${0.6 + shown * 0.4})` : 'none',
-      ...style,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      padding: '0 18px',
+      borderRadius: 16,
+      background: PAPER,
+      border: `2px solid ${done > 0.5 ? INK : RULE}`,
+      opacity: 0.4 + done * 0.6,
     }}
-  />
+  >
+    <span
+      style={{
+        flexShrink: 0,
+        width: 30,
+        height: 30,
+        borderRadius: 15,
+        boxSizing: 'border-box',
+        border: `3px solid ${done > 0.5 ? OK : RULE}`,
+        background: done > 0.5 ? OK : PAPER,
+        color: PAPER,
+        fontSize: 16,
+        fontWeight: 900,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {done > 0.5 ? '✓' : ''}
+    </span>
+    <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
+      <span style={{ fontSize: 22, fontWeight: 720 }}>{title}</span>
+      <span style={{ fontSize: 16, color: SOFT, fontWeight: 600 }}>{tool}</span>
+    </span>
+  </div>
 );
 
-const SocialMock = () => {
-  const { t, alpha } = useLoop(10);
-  const caption = '社博來 B12 找我們！現場玩小遊戲，過關送限定貼紙 ✦ #逢甲社博 #社團招新';
-  const s = (at: number) => pop(t, at, 0.4);
-  const likes = Math.round(easeOut(ramp(t, 6.8, 8.4)) * 128);
+const REEL_DONE = 5.8;
+
+const ReelMock = () => {
+  const live = useIsActivePage();
+  const { t, alpha } = useLoop(26);
+  const video = useRef<HTMLVideoElement>(null);
+  const revealed = t >= REEL_DONE;
+  // Restart the real recap clip the moment the "export" finishes.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (revealed) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [revealed]);
+  const ask = '幫我把 11/19 開幕的素材剪成 IG Reel，跟著配樂卡點，講者原聲加中英字幕。';
+  const cover = 1 - pop(t, REEL_DONE, 0.4);
+  const done = pop(t, REEL_DONE);
   return (
     <Stage tint={TINT_PINK}>
       <div style={{ opacity: alpha }}>
+        <Bubble side="right" tint={YELLOW} style={{ ...abs(40, 40, 500), minHeight: 112 }}>
+          {typed(ask, t, 0.2, 1.8) || ' '}
+        </Bubble>
         <div
           style={{
-            ...abs(40, 60, 290, 470),
+            ...abs(40, 186, 500, 216),
             boxSizing: 'border-box',
-            borderRadius: 22,
+            borderRadius: 20,
             background: PAPER,
             border: `2px solid ${INK}`,
-            padding: '22px 24px',
           }}
         >
-          <div style={{ fontSize: 24, fontWeight: 760 }}>活動資訊</div>
-          <BriefLine label="活動" value="社團博覽會" shown={s(0.2)} />
-          <BriefLine label="時間" value="9/18（四）12:00" shown={s(0.5)} />
-          <BriefLine label="地點" value="攤位 B12" shown={s(0.8)} />
-          <BriefLine label="亮點" value="玩小遊戲送限定貼紙" shown={s(1.1)} />
+          <div style={{ ...abs(22, 18), display: 'flex', alignItems: 'baseline', gap: 12 }}>
+            <span style={{ fontSize: 22, fontWeight: 760 }}>原始素材</span>
+            <span style={{ fontSize: 18, color: BODY }}>70 段・3.6 GB</span>
+          </div>
+          <div style={{ ...abs(22, 76, 456, 114) }}>
+            <RawThumb left={0} src={raw1} picked={pop(t, 2.0)} />
+            <RawThumb left={78} src={raw2} picked={pop(t, 2.25)} />
+            <RawThumb left={156} src={raw3} picked={pop(t, 2.5)} />
+            <RawThumb left={234} src={raw4} picked={pop(t, 2.75)} />
+            <RawThumb left={312} src={raw5} picked={pop(t, 3.0)} />
+            <RawThumb left={390} src={raw6} picked={pop(t, 3.25)} />
+          </div>
         </div>
         <div
           style={{
-            ...abs(40, 560, 290),
-            textAlign: 'center',
-            fontSize: 22,
-            fontWeight: 700,
-            color: CORAL,
-            opacity: s(1.6),
-          }}
-        >
-          → 交給 AI
-        </div>
-        <div
-          style={{
-            ...abs(370, 40, 430, 744),
+            ...abs(566, 40, 234, 416),
             boxSizing: 'border-box',
-            borderRadius: 26,
-            background: PAPER,
-            border: `2px solid ${INK}`,
+            borderRadius: 24,
+            border: `3px solid ${INK}`,
             overflow: 'hidden',
+            background: INK,
           }}
         >
+          {live ? (
+            <video
+              ref={video}
+              src={recapVideo}
+              poster={recapPoster}
+              muted
+              loop
+              playsInline
+              style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          ) : (
+            <img
+              src={recapPoster}
+              alt="11/19 開幕活動回顧 Reel"
+              style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          )}
           <div
             style={{
-              height: 66,
+              ...abs(0, 0, 228, 410),
+              background: 'rgba(25,25,25,0.78)',
+              color: PAPER,
               display: 'flex',
               alignItems: 'center',
-              gap: 12,
-              padding: '0 20px',
+              justifyContent: 'center',
+              fontSize: 20,
+              fontWeight: 700,
+              opacity: cover,
             }}
           >
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                background: GREEN,
-                border: `2px solid ${INK}`,
-              }}
-            />
-            <span style={{ fontSize: 21, fontWeight: 700 }}>你的社團</span>
+            {t > 1.9 ? 'Agent 剪輯中…' : '預覽'}
           </div>
-          <div style={{ position: 'relative', height: 430, background: TINT_YELLOW }}>
-            <PosterShape
-              shown={s(2.0)}
-              from="translateY(-20px)"
-              style={{
-                left: 260,
-                top: 30,
-                width: 130,
-                height: 130,
-                borderRadius: 65,
-                background: PINK,
-              }}
-            />
-            <PosterShape
-              shown={s(2.3)}
-              from="translateX(-20px)"
-              style={{
-                left: 30,
-                top: 316,
-                width: 150,
-                height: 90,
-                borderRadius: 20,
-                background: BLUE,
-              }}
-            />
-            <PosterShape
-              shown={s(2.6)}
-              from="translateY(20px)"
-              style={{
-                left: 300,
-                top: 320,
-                width: 80,
-                height: 80,
-                borderRadius: 16,
-                background: GREEN,
-              }}
-            />
-            <div
-              style={{
-                ...abs(34, 60, 360),
-                fontSize: 76,
-                fontWeight: 800,
-                letterSpacing: '-0.04em',
-                lineHeight: 1.05,
-                opacity: s(3.0),
-                transform: `translateY(${(1 - s(3.0)) * 20}px)`,
-              }}
-            >
-              社博
-              <br />
-              見！
-            </div>
-            <div
-              style={{
-                ...abs(34, 236, 360),
-                fontSize: 24,
-                fontWeight: 700,
-                opacity: s(3.4),
-              }}
-            >
-              9/18・攤位 B12
-            </div>
-          </div>
-          <div style={{ padding: '16px 20px 0', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true">
-              <path
-                d="M15 26C6 19 2 14 2 9a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 5-4 10-13 17Z"
-                fill={likes > 0 ? CORAL : 'none'}
-                stroke={INK}
-                strokeWidth="2.5"
-              />
-            </svg>
-            <span style={{ fontSize: 21, fontWeight: 700 }}>{likes} 個讚</span>
-          </div>
-          <div
-            style={{
-              padding: '10px 20px 0',
-              fontSize: 21,
-              lineHeight: 1.5,
-              color: INK,
-              minHeight: 96,
-            }}
-          >
-            {typed(caption, t, 3.8, 6.6)}
-          </div>
+        </div>
+        <EditStep left={40} top={456} title="抓配樂節拍" tool="librosa" done={pop(t, 2.8)} />
+        <EditStep
+          left={428}
+          top={456}
+          title="卡點排 26 個鏡頭"
+          tool="剪輯清單 EDL"
+          done={pop(t, 3.6)}
+        />
+        <EditStep
+          left={40}
+          top={540}
+          title="講者原聲＋中英字幕"
+          tool="字卡自動產生"
+          done={pop(t, 4.4)}
+        />
+        <EditStep left={428} top={540} title="輸出 1080×1920" tool="ffmpeg" done={pop(t, 5.2)} />
+        <div
+          style={{
+            ...abs(40, 630, 760),
+            boxSizing: 'border-box',
+            padding: '14px 22px',
+            borderRadius: 18,
+            background: PAPER,
+            border: `3px solid ${OK}`,
+            fontSize: 22,
+            opacity: done,
+            transform: `translateY(${(1 - done) * 12}px)`,
+          }}
+        >
+          <span style={{ fontWeight: 760, color: OK }}>完成 ✓</span>
+          　開幕回顧.mp4・1:07・直式
+        </div>
+        <div style={{ ...abs(40, 714, 760), fontSize: 19, lineHeight: 1.5, color: BODY }}>
+          真實案例：iOS Club 11/19 Asia Student App Challenge 開幕
+          <br />
+          配樂 Voxel Revolution – Kevin MacLeod（CC BY 4.0）
         </div>
       </div>
     </Stage>
@@ -1949,32 +2296,32 @@ const ModuleSocial: Page = () => (
   <div style={root}>
     <ModuleHead
       eyebrow="課程模組 06"
-      title="AI 文宣與社群"
-      lede="活動資訊丟進去，文案和貼文圖一起出來。"
+      title="社群 Reel 剪輯"
+      lede="真實案例：70 段素材，Agent 剪成一支 Reel。"
     />
     <InfoRow top={420} label="帶走什麼">
-      活動貼文的文案模板，
+      一支用社團素材剪好的 Reel，
       <br />
-      加上一套社團風格的做圖方法。
+      和一套之後能重複用的剪輯 Skill。
     </InfoRow>
     <InfoRow top={574} label="適合誰">
-      要經營 IG、常常趕宣傳的社團
+      要經營 IG、手上有一堆活動影片的社團
     </InfoRow>
     <div style={abs(120, 685, 760)}>
       <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
       <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">整理活動重點</FlowStep>
-        <FlowStep n="2">AI 寫文案、生圖</FlowStep>
-        <FlowStep n="3">用 Canva 排版，調成社團風格</FlowStep>
+        <FlowStep n="1">整理素材，說清楚想要的感覺</FlowStep>
+        <FlowStep n="2">讓 Agent 剪輯、配字幕和音樂</FlowStep>
+        <FlowStep n="3">看過再微調，匯出發到 IG</FlowStep>
       </div>
     </div>
     <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>ChatGPT</Chip>
-      <Chip>AI 生圖</Chip>
-      <Chip>Canva</Chip>
-      <Chip tint={TINT_YELLOW}>1.5 小時・★</Chip>
+      <Chip>AI coding agent</Chip>
+      <Chip>FFmpeg</Chip>
+      <Chip>librosa</Chip>
+      <Chip tint={TINT_YELLOW}>2 小時・★★</Chip>
     </div>
-    <SocialMock />
+    <ReelMock />
     <Footer />
   </div>
 );
@@ -2359,7 +2706,7 @@ const Bundles: Page = () => (
     <Bundle left={120} tint={TINT_ORANGE} name="宣傳型" fit="表演、展演類社團">
       <ModTag>前導</ModTag>
       <ModTag>01 活動互動網頁</ModTag>
-      <ModTag>06 AI 文宣與社群</ModTag>
+      <ModTag>06 社群 Reel 剪輯</ModTag>
     </Bundle>
     <Bundle left={692} tint={TINT_YELLOW} name="活動型" fit="要辦營隊、迎新的社團">
       <ModTag>前導</ModTag>
@@ -2487,11 +2834,11 @@ export const notes: (string | undefined)[] = [
   '簡短自我介紹。強調 iOS Club 每堂課都會做一個專用網頁，這堂課要教的事，我自己每週都在做。',
   '菜單總覽：八個模組，01 是主打，對應課活希望「一半時間讓社團做出網頁作品」；07 是進階，適合已經上過其他堂的社團。也歡迎他們補充想要的主題。',
   '主打模組。課堂最後每個社團都會有一個上線的網址和 QR code。右邊畫面是示意：每個人玩完，分數會加進全場總分；全場一起衝門檻，到 2 萬送貼紙、3.5 萬加碼抽獎、5 萬解鎖安可曲。門檻和獎勵都可以換成社團自己的。',
-  '報名頁做成手遊「搶先預約」的感覺。個資的部分只講一個原則：只收活動需要的，不收身分證字號這類敏感資料。',
+  '報名頁照手遊事前預約的做法：主視覺加開演日期、大大的立即預約按鈕、即時預約人數、達標全員解鎖的里程碑獎勵。表單只留 Email 和身分，不用註冊帳號。個資的原則：只收活動需要的，不收身分證字號這類敏感資料。',
   '文書幫手：重點不是讓 AI 代寫，而是給一套範本，讓幹部更快生出初稿。數字和事實一定要自己確認。',
   '知識庫解決交接斷層：每年幹部換人，經驗就不見了。回答都附出處，可以回頭查原始文件。',
   '自動化：表單送出之後的通知、確認信、名單整理，都交給 AI 寫的小腳本。範例用器材借用，報名、繳費也通用。',
-  '文宣：從活動資訊直接生出文案和貼文圖，再用 Canva 調成社團自己的風格。',
+  'Reel 剪輯用我們自己的真實案例：11/19 Asia Student App Challenge 開幕活動，70 段原始素材、3.6 GB。Agent 用 librosa 抓配樂節拍，排出 26 個卡點鏡頭，講者原聲配中英字幕，最後用 ffmpeg 輸出直式成片，前後改了七版。右邊播的是成片的前 20 秒。剪法寫成 Skill，下次活動可以直接重用。音樂要注意授權，這支用的是 Kevin MacLeod 的 CC BY 音樂，要標註作者。',
   '進階模組：每個社團一個專屬 Agent。把名冊格式、Muse 操作、課外組的繳交流程寫成 Skill，Agent 就能照著做。重點是送出前一定讓幹部確認，個資只放在社團自己的名冊。',
   '前導課：給完全沒用過 AI 的人。可以單獨一堂，也可以併進任何一堂的前 20 分鐘。',
   '三種推薦組合，只是起點。上課形式都是暫定，要看課活的場地和時間。',
