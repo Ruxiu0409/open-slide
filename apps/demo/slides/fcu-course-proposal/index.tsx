@@ -474,18 +474,23 @@ const Callout = ({
 
 // ───────────────────────── module page layout ─────────────────────────
 
-const InfoRow = ({ top, label, children }: { top: number; label: string; children: ReactNode }) => (
-  <div style={abs(120, top, 760)}>
-    <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>{label}</div>
-    <div style={{ marginTop: 8, fontSize: 30, lineHeight: 1.45, color: INK }}>{children}</div>
+const Label = ({ children }: { children: ReactNode }) => (
+  <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>{children}</div>
+);
+
+const Takeaway = ({ children }: { children: ReactNode }) => (
+  <div style={abs(120, 380, 790)}>
+    <Label>帶走什麼</Label>
+    <div style={{ marginTop: 6, fontSize: 30, lineHeight: 1.4, color: INK }}>{children}</div>
   </div>
 );
 
-const FlowStep = ({ n, children }: { n: string; children: ReactNode }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 14, height: 46 }}>
+const Step = ({ n, min, title, sub }: { n: string; min: string; title: string; sub: string }) => (
+  <div style={{ display: 'flex', gap: 16, height: 84 }}>
     <span
       style={{
         flexShrink: 0,
+        marginTop: 2,
         width: 34,
         height: 34,
         borderRadius: 17,
@@ -499,28 +504,47 @@ const FlowStep = ({ n, children }: { n: string; children: ReactNode }) => (
     >
       {n}
     </span>
-    <span style={{ fontSize: 30, lineHeight: 1.3 }}>{children}</span>
+    <div style={{ flex: 1 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+        <span style={{ fontSize: 29, fontWeight: 680, lineHeight: 1.3 }}>{title}</span>
+        <span style={{ fontSize: 21, fontWeight: 650, color: CORAL }}>{min}</span>
+      </div>
+      <div style={{ marginTop: 4, fontSize: 22, lineHeight: 1.35, color: BODY }}>{sub}</div>
+    </div>
   </div>
 );
 
-const Chip = ({ tint = PAPER, children }: { tint?: string; children: ReactNode }) => (
-  <span
+const Steps = ({ label = '課堂怎麼做', children }: { label?: string; children: ReactNode }) => (
+  <div style={abs(120, 494, 790)}>
+    <Label>{label}</Label>
+    <div style={{ marginTop: 14 }}>{children}</div>
+  </div>
+);
+
+const PrepRow = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div style={{ display: 'flex', gap: 20, fontSize: 24, lineHeight: 1.45 }}>
+    <span style={{ flexShrink: 0, width: 72, fontWeight: 720, color: INK }}>{label}</span>
+    <span style={{ color: INK }}>{children}</span>
+  </div>
+);
+
+const Prep = ({ need, cost, form }: { need: ReactNode; cost: ReactNode; form?: ReactNode }) => (
+  <div
     style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      height: 46,
-      padding: '0 18px',
-      borderRadius: 23,
-      background: tint,
-      border: `2px solid ${RULE}`,
-      fontSize: 23,
-      fontWeight: 600,
-      color: INK,
-      whiteSpace: 'nowrap',
+      ...abs(120, 818, 790),
+      boxSizing: 'border-box',
+      padding: '20px 28px',
+      borderRadius: 18,
+      background: TINT_GREEN,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8,
     }}
   >
-    {children}
-  </span>
+    <PrepRow label="要準備">{need}</PrepRow>
+    <PrepRow label="費用">{cost}</PrepRow>
+    {form && <PrepRow label="形式">{form}</PrepRow>}
+  </div>
 );
 
 const ModuleHead = ({ eyebrow, title, lede }: { eyebrow: string; title: string; lede: string }) => (
@@ -792,8 +816,8 @@ const Menu: Page = () => (
       tint="#F1F1EF"
       num="前導"
       name="Agent 與 Skill"
-      out="先懂 AI 能幫上什麼忙"
-      meta="20 分鐘～1 小時・★"
+      out="懂 AI 能做什麼、網頁怎麼上線"
+      meta="約 1 小時・★"
     />
     <Footer />
   </div>
@@ -1021,31 +1045,35 @@ const GameMock = () => {
 const ModuleGame: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 01・主打"
+      eyebrow="課程模組 01・主打・2 小時・★★"
       title="活動互動網頁"
       lede="活動前就讓觀眾玩起來，把參與感提前。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一個自己社團的互動小遊戲網頁，
-      <br />
-      有網址、可以分享。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      要辦成發、社博、展演的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">用 AI 想出好玩的玩法</FlowStep>
-        <FlowStep n="2">讓 Agent 把網頁做出來</FlowStep>
-        <FlowStep n="3">一鍵上線、產生 QR code</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>AI coding agent</Chip>
-      <Chip>Netlify</Chip>
-      <Chip tint={TINT_YELLOW}>2 小時・★★</Chip>
-    </div>
+    <Takeaway>社團自己的互動小遊戲，有網址、有 QR code。</Takeaway>
+    <Steps>
+      <Step
+        n="1"
+        min="20 分"
+        title="挑玩法、訂全場門檻"
+        sub="從講師準備的玩法清單挑，換成社團的歌和獎勵"
+      />
+      <Step
+        n="2"
+        min="60 分"
+        title="請 AI 寫出遊戲網頁"
+        sub="從講師給的模板開始，用對話一直改到滿意"
+      />
+      <Step
+        n="3"
+        min="40 分"
+        title="上線、接上全場總分"
+        sub="放上 Google Apps Script，分數存進試算表"
+      />
+    </Steps>
+    <Prep
+      need="筆電、一個 Google 帳號（建議用個人 Gmail）"
+      cost="0 元：AI 用免費版，網頁放在 Google，不用綁卡"
+    />
     <GameMock />
     <Footer />
   </div>
@@ -1499,31 +1527,27 @@ const SignupMock = () => {
 const ModuleSignup: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 02"
+      eyebrow="課程模組 02・2 小時・★★"
       title="遊戲感報名頁"
       lede="把報名做成「搶先預約」，人數越多解鎖越多。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一個有即時人數、預約表單、
-      <br />
-      里程碑獎勵的報名網站。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      要辦營隊、迎新、大型活動的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">設計人數里程碑和獎勵</FlowStep>
-        <FlowStep n="2">AI 做報名頁、接上試算表</FlowStep>
-        <FlowStep n="3">上線測試，檢查收了哪些資料</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>AI coding agent</Chip>
-      <Chip>Google 試算表</Chip>
-      <Chip tint={TINT_YELLOW}>2 小時・★★</Chip>
-    </div>
+    <Takeaway>有即時人數、預約表單、里程碑獎勵的報名頁。</Takeaway>
+    <Steps>
+      <Step n="1" min="20 分" title="訂里程碑和獎勵" sub="幾人解鎖什麼，獎勵要是社團負擔得起的" />
+      <Step
+        n="2"
+        min="60 分"
+        title="請 AI 做出報名頁"
+        sub="主視覺、預約按鈕、即時人數，從模板開始改"
+      />
+      <Step
+        n="3"
+        min="40 分"
+        title="接試算表、寄確認信"
+        sub="報名存進 Google 試算表，用 Gmail 自動寄信"
+      />
+    </Steps>
+    <Prep need="筆電、一個 Google 帳號" cost="0 元；Gmail 一天最多寄 100 封，大活動要分批" />
     <SignupMock />
     <Footer />
   </div>
@@ -1644,32 +1668,25 @@ const DocMock = () => {
 const ModuleDocs: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 03"
+      eyebrow="課程模組 03・1.5 小時・★"
       title="AI 文書幫手"
       lede="企劃書、經費、成果報告，從一句話開始。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一套社團專用的提示詞範本，
-      <br />
-      四種常見文件都能用。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      所有社團，特別是剛接任的幹部
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">把活動資訊整理給 AI</FlowStep>
-        <FlowStep n="2">產出初稿、請它修改</FlowStep>
-        <FlowStep n="3">自己檢查數字和事實再送出</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>ChatGPT</Chip>
-      <Chip>Claude</Chip>
-      <Chip>Gemini</Chip>
-      <Chip tint={TINT_YELLOW}>1.5 小時・★</Chip>
-    </div>
+    <Takeaway>社團專用的提示詞範本，四種文件都能用。</Takeaway>
+    <Steps>
+      <Step n="1" min="20 分" title="認識四種範本" sub="企劃書、經費表、成果報告、活動公告" />
+      <Step
+        n="2"
+        min="50 分"
+        title="拿自己的活動寫一份"
+        sub="把活動資訊貼給 AI，產出初稿再請它修改"
+      />
+      <Step n="3" min="20 分" title="對照學校格式檢查" sub="數字、日期、場地自己確認過才送出" />
+    </Steps>
+    <Prep
+      need="筆電、一個 AI 帳號（ChatGPT／Gemini／Claude）"
+      cost="0 元，免費版就夠；社員個資不要貼給 AI"
+    />
     <DocMock />
     <Footer />
   </div>
@@ -1785,31 +1802,22 @@ const KnowledgeMock = () => {
 const ModuleKnowledge: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 04"
+      eyebrow="課程模組 04・1.5 小時・★"
       title="社團知識庫與交接"
       lede="把歷屆資料變成隨時能問的社團小幫手。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一個放好歷屆資料、
-      <br />
-      新幹部可以直接發問的知識庫。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      每年交接、資料散落各處的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">整理歷屆檔案</FlowStep>
-        <FlowStep n="2">上傳、建立知識庫</FlowStep>
-        <FlowStep n="3">練習提問，確認答案有出處</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>NotebookLM</Chip>
-      <Chip>Claude Projects</Chip>
-      <Chip tint={TINT_YELLOW}>1.5 小時・★</Chip>
-    </div>
+    <Takeaway>放好歷屆資料、新幹部能直接發問的知識庫。</Takeaway>
+    <Steps>
+      <Step
+        n="1"
+        min="課前"
+        title="收齊歷屆檔案"
+        sub="企劃、會議紀錄、交接文件，PDF 或 Google 文件"
+      />
+      <Step n="2" min="40 分" title="建 NotebookLM 筆記本" sub="上傳檔案，分享給下一屆幹部" />
+      <Step n="3" min="50 分" title="練習提問" sub="確認每個答案都有出處，能點回原文" />
+    </Steps>
+    <Prep need="筆電、一個 Google 帳號、社團歷屆檔案" cost="0 元；免費版每本筆記本可放 50 份資料" />
     <KnowledgeMock />
     <Footer />
   </div>
@@ -2034,31 +2042,22 @@ const AutomationMock = () => {
 const ModuleAutomation: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 05"
+      eyebrow="課程模組 05・2 小時・★★"
       title="社團小自動化"
       lede="表單送出之後的事，交給小腳本處理。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一份會自動通知幹部、寄確認信、
-      <br />
-      整理名單的表單。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      報名、繳費、器材借用常手忙腳亂的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">做好 Google 表單</FlowStep>
-        <FlowStep n="2">請 AI 寫 Apps Script</FlowStep>
-        <FlowStep n="3">設定觸發，實際送出測試</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>Google 表單</Chip>
-      <Chip>Apps Script</Chip>
-      <Chip tint={TINT_YELLOW}>2 小時・★★</Chip>
-    </div>
+    <Takeaway>送出後會通知幹部、寄確認信、整理名單的表單。</Takeaway>
+    <Steps>
+      <Step n="1" min="30 分" title="做好 Google 表單" sub="以器材借用為例，也可換成報名、繳費" />
+      <Step
+        n="2"
+        min="50 分"
+        title="請 AI 寫 Apps Script"
+        sub="講清楚：誰送出、通知誰、信裡寫什麼"
+      />
+      <Step n="3" min="40 分" title="設定觸發、實際測試" sub="自己送一筆，確認信件和名單都正確" />
+    </Steps>
+    <Prep need="筆電、一個 Google 帳號" cost="0 元；Gmail 一天最多寄 100 封" />
     <AutomationMock />
     <Footer />
   </div>
@@ -2295,32 +2294,25 @@ const ReelMock = () => {
 const ModuleSocial: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 06"
+      eyebrow="課程模組 06・2 小時・★★"
       title="社群 Reel 剪輯"
       lede="真實案例：70 段素材，Agent 剪成一支 Reel。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一支用社團素材剪好的 Reel，
-      <br />
-      和一套之後能重複用的剪輯 Skill。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      要經營 IG、手上有一堆活動影片的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">整理素材，說清楚想要的感覺</FlowStep>
-        <FlowStep n="2">讓 Agent 剪輯、配字幕和音樂</FlowStep>
-        <FlowStep n="3">看過再微調，匯出發到 IG</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>AI coding agent</Chip>
-      <Chip>FFmpeg</Chip>
-      <Chip>librosa</Chip>
-      <Chip tint={TINT_YELLOW}>2 小時・★★</Chip>
-    </div>
+    <Takeaway>自己社團的分鏡和字幕稿，加一套剪輯 Skill。</Takeaway>
+    <Steps>
+      <Step
+        n="1"
+        min="30 分"
+        title="看 Agent 怎麼剪"
+        sub="講師示範：從 70 段素材到成片，完整跑一次"
+      />
+      <Step n="2" min="50 分" title="用 AI 寫自己的分鏡" sub="挑素材、訂節奏、寫中英字幕稿" />
+      <Step n="3" min="40 分" title="照分鏡剪出來" sub="用手機剪輯 App；想全自動就交給 Agent" />
+    </Steps>
+    <Prep
+      need="筆電、手機、社團活動素材、一個 AI 帳號"
+      cost="實作 0 元；全自動剪需付費 Agent（約 US$20／月）"
+    />
     <ReelMock />
     <Footer />
   </div>
@@ -2472,31 +2464,30 @@ const ClubAgentMock = () => {
 const ModuleClubAgent: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="課程模組 07・進階"
+      eyebrow="課程模組 07・進階・2 小時・★★★"
       title="社團專屬 Agent"
       lede="把行政雜事交給懂你們社團的 Agent。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      一個認得社團的 Agent：會建社員資料、
-      <br />開 Muse 報名、備好要交的行政資料。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      行政事務多、想把重複工作交出去的社團
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>課堂流程</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="1">把社團的規則寫成 Skill</FlowStep>
-        <FlowStep n="2">讓 Agent 連上名冊和 Muse</FlowStep>
-        <FlowStep n="3">設好哪些事要先問幹部</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>Claude</Chip>
-      <Chip>Skill</Chip>
-      <Chip>MCP</Chip>
-      <Chip tint={TINT_YELLOW}>2 小時・★★★</Chip>
-    </div>
+    <Takeaway>會建社員資料、開報名、備好行政資料的 Agent。</Takeaway>
+    <Steps>
+      <Step
+        n="1"
+        min="40 分"
+        title="把社團規則寫成 Skill"
+        sub="名冊欄位、報名流程、課外組的繳交格式"
+      />
+      <Step
+        n="2"
+        min="50 分"
+        title="讓 Agent 連上名冊"
+        sub="名冊放 Google 試算表，Agent 照 Skill 更新"
+      />
+      <Step n="3" min="30 分" title="設好哪些事要先問" sub="送出、刪資料前，一定要幹部按確認" />
+    </Steps>
+    <Prep
+      need="筆電、Google 帳號、Claude 帳號（可用 Google 登入）"
+      cost="0 元，Claude 免費版能用 Skill；Muse 串接待確認"
+    />
     <ClubAgentMock />
     <Footer />
   </div>
@@ -2600,7 +2591,7 @@ const AgentMock = () => {
           }}
         >
           <span style={{ fontWeight: 760, color: OK }}>完成 ✓</span>
-          　報名頁上線了：your-club.netlify.app
+          　報名頁上線了：your-club.vercel.app
         </div>
       </div>
     </Stage>
@@ -2610,31 +2601,26 @@ const AgentMock = () => {
 const ModuleAgent: Page = () => (
   <div style={root}>
     <ModuleHead
-      eyebrow="前導課"
+      eyebrow="前導課・約 1 小時・★"
       title="Agent 與 Skill"
-      lede="先搞懂 AI 能幫社團做什麼，再挑工具。"
+      lede="先搞懂 AI 能做什麼，和網頁怎麼放上網。"
     />
-    <InfoRow top={420} label="帶走什麼">
-      知道 Agent 和 Skill 是什麼，
-      <br />
-      知道哪些事適合交給 AI。
-    </InfoRow>
-    <InfoRow top={574} label="適合誰">
-      完全沒用過 AI 工具的幹部
-    </InfoRow>
-    <div style={abs(120, 685, 760)}>
-      <div style={{ fontSize: 24, fontWeight: 650, color: SOFT, lineHeight: 1.3 }}>上課形式</div>
-      <div style={{ marginTop: 8 }}>
-        <FlowStep n="A">單獨開一堂，約 1 小時</FlowStep>
-        <FlowStep n="B">或併進任一堂的前 20 分鐘</FlowStep>
-        <FlowStep n="C">Skill：教 AI 做某件事的說明書</FlowStep>
-      </div>
-    </div>
-    <div style={{ ...abs(120, 890, 820), display: 'flex', gap: 12 }}>
-      <Chip>Claude</Chip>
-      <Chip>ChatGPT</Chip>
-      <Chip tint={TINT_YELLOW}>20 分鐘～1 小時・★</Chip>
-    </div>
+    <Takeaway>懂 Agent 和 Skill，也會把網頁免費放上網。</Takeaway>
+    <Steps label="上課內容">
+      <Step
+        n="1"
+        min="20 分"
+        title="Agent 和 Skill 是什麼"
+        sub="講師示範：一句話讓 Agent 做出報名頁"
+      />
+      <Step n="2" min="20 分" title="認識免費架站" sub="Vercel、Netlify：做好的網頁怎麼放上網" />
+      <Step n="3" min="20 分" title="動手上線一次" sub="做一個小網頁丟上去，拿到自己的網址" />
+    </Steps>
+    <Prep
+      need="筆電、AI 帳號、Vercel 或 Netlify 帳號（可用 GitHub 登入）"
+      cost="0 元，都用免費方案，不用綁信用卡"
+      form="可單獨一堂，或濃縮 20 分鐘併進任一堂"
+    />
     <AgentMock />
     <Footer />
   </div>
@@ -2740,7 +2726,7 @@ const Bundles: Page = () => (
       <span style={{ color: RULE }}>|</span>
       <span>自備筆電</span>
       <span style={{ color: RULE }}>|</span>
-      <span>只用免費工具</span>
+      <span>學員 0 元，只要一個 Google 帳號</span>
       <span style={{ color: RULE }}>|</span>
       <span>現場做出成品帶回去</span>
     </div>
@@ -2806,7 +2792,7 @@ const Discuss: Page = () => (
       選課方式：社團自己挑，還是排好組合？
     </Ask>
     <Ask top={748} n="5">
-      事前準備：學員要先註冊哪些帳號？
+      帳號：學員用個人 Gmail 上課可以嗎？
     </Ask>
     <TintCard tint={TINT_YELLOW} style={{ ...abs(1080, 340, 720, 470), padding: '40px 0 0' }}>
       <div style={{ textAlign: 'center', fontSize: 34, fontWeight: 760, letterSpacing: '-0.02em' }}>
@@ -2833,16 +2819,16 @@ export const notes: (string | undefined)[] = [
   '開場：今天不是來推銷一堂課，是帶一份課程菜單來，一起挑社團真正需要的。',
   '簡短自我介紹。強調 iOS Club 每堂課都會做一個專用網頁，這堂課要教的事，我自己每週都在做。',
   '菜單總覽：八個模組，01 是主打，對應課活希望「一半時間讓社團做出網頁作品」；07 是進階，適合已經上過其他堂的社團。也歡迎他們補充想要的主題。',
-  '主打模組。課堂最後每個社團都會有一個上線的網址和 QR code。右邊畫面是示意：每個人玩完，分數會加進全場總分；全場一起衝門檻，到 2 萬送貼紙、3.5 萬加碼抽獎、5 萬解鎖安可曲。門檻和獎勵都可以換成社團自己的。',
-  '報名頁照手遊事前預約的做法：主視覺加開演日期、大大的立即預約按鈕、即時預約人數、達標全員解鎖的里程碑獎勵。表單只留 Email 和身分，不用註冊帳號。個資的原則：只收活動需要的，不收身分證字號這類敏感資料。',
+  '主打模組。課堂最後每個社團都會有一個上線的網址和 QR code。右邊畫面是示意：每個人玩完，分數會加進全場總分；全場一起衝門檻，到 2 萬送貼紙、3.5 萬加碼抽獎、5 萬解鎖安可曲。門檻和獎勵都可以換成社團自己的。成本：AI 用免費版，網頁和全場總分都放在 Google Apps Script，只要一個 Google 帳號，0 元、不用綁卡。建議用個人 Gmail，學校帳號有時會擋「任何人都能開」的分享。',
+  '報名頁照手遊事前預約的做法：主視覺加開演日期、大大的立即預約按鈕、即時預約人數、達標全員解鎖的里程碑獎勵。表單只留 Email 和身分，不用註冊帳號。個資的原則：只收活動需要的，不收身分證字號這類敏感資料。報名資料存在 Google 試算表，確認信用 Gmail 寄，一般帳號一天上限 100 封。',
   '文書幫手：重點不是讓 AI 代寫，而是給一套範本，讓幹部更快生出初稿。數字和事實一定要自己確認。',
   '知識庫解決交接斷層：每年幹部換人，經驗就不見了。回答都附出處，可以回頭查原始文件。',
   '自動化：表單送出之後的通知、確認信、名單整理，都交給 AI 寫的小腳本。範例用器材借用，報名、繳費也通用。',
-  'Reel 剪輯用我們自己的真實案例：11/19 Asia Student App Challenge 開幕活動，70 段原始素材、3.6 GB。Agent 用 librosa 抓配樂節拍，排出 26 個卡點鏡頭，講者原聲配中英字幕，最後用 ffmpeg 輸出直式成片，前後改了七版。右邊播的是成片的前 20 秒。剪法寫成 Skill，下次活動可以直接重用。音樂要注意授權，這支用的是 Kevin MacLeod 的 CC BY 音樂，要標註作者。',
-  '進階模組：每個社團一個專屬 Agent。把名冊格式、Muse 操作、課外組的繳交流程寫成 Skill，Agent 就能照著做。重點是送出前一定讓幹部確認，個資只放在社團自己的名冊。',
-  '前導課：給完全沒用過 AI 的人。可以單獨一堂，也可以併進任何一堂的前 20 分鐘。',
+  'Reel 剪輯用我們自己的真實案例：11/19 Asia Student App Challenge 開幕活動，70 段原始素材、3.6 GB。Agent 用 librosa 抓配樂節拍，排出 26 個卡點鏡頭，講者原聲配中英字幕，最後用 ffmpeg 輸出直式成片，前後改了七版。右邊播的是成片的前 20 秒。剪法寫成 Skill，下次活動可以直接重用。音樂要注意授權，這支用的是 Kevin MacLeod 的 CC BY 音樂，要標註作者。成本要講清楚：會寫程式的 Agent 目前多半要付費（我用的是 Claude Code，約 US$20／月），所以學員實作改成用免費 AI 寫分鏡，再用手機剪輯；想全自動的社團可以共用一個付費帳號跑這套 Skill。',
+  '進階模組：每個社團一個專屬 Agent。把名冊格式、Muse 操作、課外組的繳交流程寫成 Skill，Agent 就能照著做。重點是送出前一定讓幹部確認，個資只放在社團自己的名冊。Claude 免費版現在可以用 Skill（要開程式碼執行），所以學員不用付費。Muse 能不能串要先確認，不行的話 Agent 先備好內容，由幹部貼上。',
+  '前導課：給完全沒用過 AI 的人。先講 Agent 和 Skill，再教免費架站：Vercel、Netlify 都有免費方案、不用綁卡，做好的網頁丟上去就有網址。最後每個人實際上線一個小網頁。可以單獨一堂，也可以濃縮成 20 分鐘併進任何一堂。',
   '三種推薦組合，只是起點。上課形式都是暫定，要看課活的場地和時間。',
-  '把這五個問題丟出來一起討論，最後留聯絡方式。',
+  '把這五個問題丟出來一起討論，最後留聯絡方式。帳號那題很重要：除了 06 想全自動剪輯，其他模組只要一個 Google 帳號，學員 0 元。',
 ];
 
 export default [
